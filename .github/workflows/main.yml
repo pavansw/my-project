@@ -24,7 +24,7 @@ jobs:
         with:
           context: .
           push: true
-          tags: pavansw/pavansw/webservertest:latest
+          tags: pavansw/webservertest:latest
         
   deploy-container:
     needs: build-and-push
@@ -39,7 +39,7 @@ jobs:
       - name: Pull and Run Container
         run: |
           echo "Step 1: Pulling the image we just built..."
-          docker pull pavansw/pavansw/webservertest:latest
+          docker pull pavansw/webservertest:latest
           
           echo "Step 2: Starting the container..."
           docker run -d --name my-apache-server -p 80:80 pavansw/pavansw/webservertest:latest
