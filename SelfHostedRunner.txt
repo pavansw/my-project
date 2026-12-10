@@ -1,0 +1,74 @@
+On any Ubuntu Linux LAB :
+
+sudo apt update
+sudo apt install -y   curl   git   tar   unzip   python3   python3-pip   python3-venv
+sudo adduser actions
+grep lab-user /etc/group
+sudo usermod -aG sudo actions
+sudo su - actions
+====================================================
+2. Register EC2 as a GitHub self-hosted runner
+
+In your GitHub repository:
+1. Open Settings.
+2. Select Actions → Runners.
+3. Click New self-hosted runner.
+4. Select Linux and x64 (for a standard x86-64 EC2 instance).
+5. GitHub will display the download, extraction and configuration commands.
+
+After the configuration command, you can optionally give the runner a custom label such as ec2-ubuntu. For example, if you configure it manually, the relevant options are:
+./config.sh \
+  --url https://github.com/YOUR-USERNAME/YOUR-REPOSITORY \
+  --token YOUR_TEMPORARY_TOKEN \
+  --name ec2-ubuntu-runner \
+  --labels ec2-ubuntu,python \
+  --work _work
+
+=============================
+
+>> your command history should look this this 
+    3  mkdir actions-runner && cd actions-runner
+    4  pwd
+    5  curl -o actions-runner-linux-x64-2.338.2.tar.gz -L https://github.com/actions/runner/releases/download/v2.338.2/actions-runner-linux-x64-2.338.2.tar.gz
+    6  ls
+    7  echo "baebf204307bac6193480852732f0abae97b6c5597c244f4d5558390147c40  actions-runner-linux-x64-2.338.2.tar.gz" | shasum -a 256 -c
+    8  tar xzf ./actions-runner-linux-x64-2.338.2.tar.gz
+    9  ls
+   10  ./config.sh --url https://github.com/pavansw/MyProject2 --token AEFIMQQL3CPHQGOK4E2UTLDJBZS --name cloud-ubuntu-runner --labels cloud-ubuntu,python --work _work
+   11  ls
+   12  ./run.sh
+   13* ./svc.sh install action
+   14  sudo ./svc.sh install actions
+   15  sudo ./svc.sh status
+   16  sudo ./svc.sh start 
+   17  sudo ./svc.sh status 
+   18  sudo ./svc.sh enable
+   19  sudo ./svc.sh status 
+
+
+Use the actual URL and temporary token shown by GitHub. If you use the GitHub-generated configuration command, you can also enter the runner name and labels when prompted.
+
+
+3. Run the runner as a Linux service
+From the runner directory, still as the actions user:
+cd ~/actions-runner
+
+sudo ./svc.sh install actions
+sudo ./svc.sh start
+sudo ./svc.sh status
+
+
+The service lets the runner start automatically after an EC2 reboot. GitHub documents these service commands for Linux systems using systemd. 
+GitHub Docs+1
+
+
+Go back to GitHub:
+
+Repository → Settings → Actions → Runners
+
+You should see something similar to:
+cloud-ubuntu-runner
+
+Idle / Online
+
+If it is online and idle, the runner is ready to accept jobs.
